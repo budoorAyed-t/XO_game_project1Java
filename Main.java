@@ -65,10 +65,15 @@ public class Main {
             System.out.print("Enter your play: ");
             String choiceChar = input.nextLine().toUpperCase(Locale.ROOT);
             if (containOneLetter(choiceChar)) { // to prevent repeat the same stip if the user enter space char accidentally
-                if (play(0, choiceChar.trim().charAt(0))) {
+                char ch = choiceChar.trim().charAt(0);
+                if (play(0, ch)) {
                     validInput = true;
-                } else {
+                }
+                else if(charIndex(ch) == -1){
                     System.out.println("There is no option for your input. Please try again.");
+                }
+                else {
+                    System.out.println("\"" + ch + "\"" + " spot already been used. Try another spot.");
                 }
             } else {
                 System.out.println("Invalid input. Please try again.");
@@ -109,15 +114,16 @@ public class Main {
         if (index == -1) {
             return false;
         }
-        if (open[index]) {
+        else if (open[index]) {
             xoBoard[index / 3][index % 3] = playerDigit;
             changeXOBoard(playerDigit, move);
             open[index] = false;
             return true;
-        } else {
-            System.out.println("\"" + move + "\"" + " spot already been used. Try another spot.");
+        }
+        else {
             return false;
         }
+
     }
 
     static int charIndex(char ch) {
