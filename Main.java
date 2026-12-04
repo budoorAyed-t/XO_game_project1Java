@@ -81,10 +81,8 @@ public class Main {
         for (int i = 0; i < str.length(); i++) {
             if (Character.isLetter(str.charAt(i))) {
                 letterCount++;
-            } else if (Character.isSpaceChar(str.charAt(i))) {
-                continue;
-            } else {
-                return false; // if the character is not a letter nor space that means is contain special character or number, hence method return false
+            } else if (!Character.isSpaceChar(str.charAt(i))) {
+                return false;// if the character is not a letter nor space that means is contain special character or number, hence method return false
             }
         }
         return letterCount == 1;
