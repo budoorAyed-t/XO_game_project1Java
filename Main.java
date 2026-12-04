@@ -22,6 +22,7 @@ public class Main {
                     "\t \t" + "|" + "\t \t" + "|" + "\t \t\n" +
                     "\tG\t" + "|" + "\tH\t" + "|" + "\tI\t\n" +
                     "\t \t" + "|" + "\t \t" + "|" + "\t \t\n";
+    //spots array to detect the character corresponding to the random number generated for the compiler move, and then use it to change the game board
     static char[] spots = {'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'};
 
     static boolean[] open = {true, true, true, true, true, true, true, true, true};
@@ -35,22 +36,24 @@ public class Main {
         for (int i = 1; i <= 9; i++) {
             if (i % 2 != 0){
                 userRound();
-                winSign = win();
             }
             else {
+                System.out.println("Computer round: ");
                 randomMove();
-                winSign = win();
-            }
-            if (winSign == 0){
-                System.out.println("Congratulations, you won!");
-            }
-            else if(winSign == 1){
-                System.out.println("You lost. Better luck next time.");
-            }
-            else if(i == 9 && winSign == -1){
-                System.out.println("It is a tie!");
             }
             System.out.print(XOBoard);
+            if (i >= 5) {
+                winSign = win();
+                if (winSign == 0) {
+                    System.out.println("Congratulations, you won!");
+                    break;
+                } else if (winSign == 1) {
+                    System.out.println("You lost. Better luck next time.");
+                    break;
+                } else if (i == 9 && winSign == -1) {
+                    System.out.println("It is a tie!");
+                }
+            }
         }
     }
     static void userRound(){
@@ -58,132 +61,126 @@ public class Main {
         do {
             System.out.print("Enter your play: ");
             String choiceChar = input.nextLine().toUpperCase(Locale.ROOT);
-
-            switch (choiceChar) {
-                case "A":
-                    validInput = play(0, 'A');
-                    changeXOBoard(0, choiceChar.charAt(0));
-                    break;
-                case "B":
-                    validInput = play(0, 'B');
-                    changeXOBoard(0, choiceChar.charAt(0));
-                    break;
-                case "C":
-                    validInput = play(0, 'C');
-                    changeXOBoard(0, choiceChar.charAt(0));
-                    break;
-                case "D":
-                    validInput = play(0, 'D');
-                    changeXOBoard(0, choiceChar.charAt(0));
-                    break;
-                case "E":
-                    validInput = play(0, 'E');
-                    changeXOBoard(0, choiceChar.charAt(0));
-                    break;
-                case "F":
-                    validInput = play(0, 'F');
-                    changeXOBoard(0, choiceChar.charAt(0));
-                    break;
-                case "G":
-                    validInput = play(0, 'G');
-                    changeXOBoard(0, choiceChar.charAt(0));
-                    break;
-                case "H":
-                    validInput = play(0, 'H');
-                    changeXOBoard(0, choiceChar.charAt(0));
-                    break;
-                case "I":
-                    validInput = play(0, 'I');
-                    changeXOBoard(0, choiceChar.charAt(0));
-                    break;
-                default:
+            if (containOneLetter(choiceChar)){ // to prevent repeat the same stip if the user enter space char accidentally
+                if (play(0, choiceChar.trim().charAt(0))){
+                    validInput = true;
+                }
+                else{
                     System.out.println("There is no option for your input. Please try again.");
+                }
             }
-            if (!validInput) {
-                System.out.println("Spot already been used. Try another spot.");
+            else{
+                System.out.println("Invalid input. Please try again.");
             }
         }while (!validInput);
     }
-    static boolean play(int playerDigit, char move){
-        switch (move){
-            case 'A':
-                if (xoBoard[0][0] != 0 && xoBoard[0][0] != 1){
-                    xoBoard[0][0] = playerDigit;
-                    open[(int)move - 65] = false;
-                    return true;
-                }
-                return false;
-            case 'B':
-                if (xoBoard[0][1] != 0 && xoBoard[0][1] != 1){
-                    xoBoard[0][1] = playerDigit;
-                    open[(int)move - 65] = false;
-                    return true;
-                }
-                return false;
-            case 'C':
-                if (xoBoard[0][2] != 0 && xoBoard[0][2] != 1){
-                    xoBoard[0][2] = playerDigit;
-                    open[(int)move - 65] = false;
-                    return true;
-                }
-                return false;
-            case 'D':
-                if (xoBoard[1][0] != 0 && xoBoard[1][0] != 1){
-                    xoBoard[1][0] = playerDigit;
-                    open[(int)move - 65] = false;
-                    return true;
-                }
-                return false;
-            case 'E':
-                if (xoBoard[1][1] != 0 && xoBoard[1][1] != 1){
-                    xoBoard[1][1] = playerDigit;
-                    open[(int)move - 65] = false;
-                    return true;
-                }
-                return false;
-            case 'F':
-                if (xoBoard[1][2] != 0 && xoBoard[1][2] != 1){
-                    xoBoard[1][2] = playerDigit;
-                    open[(int)move - 65] = false;
-                    return true;
-                }
-                return false;
-            case 'G':
-                if (xoBoard[2][0] != 0 && xoBoard[2][0] != 1){
-                    xoBoard[2][0] = playerDigit;
-                    open[(int)move - 65] = false;
-                    return true;
-                }
-                return false;
-            case 'H':
-                if (xoBoard[2][1] != 0 && xoBoard[2][1] != 1){
-                    xoBoard[2][1] = playerDigit;
-                    open[(int)move - 65] = false;
-                    return true;
-                }
-                return false;
-            case 'I':
-                if (xoBoard[2][2] != 0 && xoBoard[2][2] != 1){
-                    xoBoard[2][2] = playerDigit;
-                    open[(int)move - 65] = false;
-                    return true;
-                }
-                return false;
+    static boolean containOneLetter(String str){
+        int letterCount = 0;
+        for (int i=0; i < str.length(); i++){
+            if (Character.isLetter(str.charAt(i))){
+                letterCount++;
+            }
+            else if (Character.isSpaceChar(str.charAt(i))){
+                continue;
+            }
+            else{
+                return false; // if the character is not a letter nor space that means is contain special character or number, hence method return false
+            }
         }
-        return false;
+        return letterCount == 1;
     }
     static void randomMove(){
         int move = 0;
         boolean validSpot = false;
         while (!validSpot) {
-            move = (int) (Math.random() * 8 + 1); //generate random number between (1 to 9), for the available 9 spots in XO board
-            if (open[move-1]){
-                validSpot = play(1, (char) (move + 64)); //(char) 65 = 'A' character, (char) 66 = 'B' >> and move on,
-            }                                                      // as the number ascending by one, also the char value for upper case characters
+            move = randomIntNumInRange(9, 1); //generate random number between (1 to 9), for the available 9 spots in XO board
+            validSpot = open [move -1];
         }
-        System.out.println("Computer round: ");
-        changeXOBoard(1, (char)(move + 64));
-        System.out.println(XOBoard);
+        play(1, spots[move - 1]);
+        changeXOBoard(1, spots[move - 1]);
+        open[move - 1] = false;
+    }// control random move of the compiler
+    static int randomIntNumInRange(int minRng, int maxRng){
+        return ((int)(Math.random()* ((maxRng - minRng) + 1)) + minRng);
+    }
+    static boolean play(int playerDigit, char move){
+        switch (move){
+            case 'A':
+                if (open[0]){
+                    xoBoard[0][0] = playerDigit;
+                    changeXOBoard(playerDigit, move);
+                    open[0] = false;
+                }
+                else {System.out.println("\"" + move + "\"" + " spot already been used. Try another spot.");}
+                break;
+            case 'B':
+                if (open[1]){
+                    xoBoard[0][1] = playerDigit;
+                    changeXOBoard(playerDigit, move);
+                    open[1] = false;
+                }
+                else {System.out.println("\"" + move + "\"" + " spot already been used. Try another spot.");}
+                break;
+            case 'C':
+                if (open[2]){
+                    xoBoard[0][2] = playerDigit;
+                    changeXOBoard(playerDigit, move);
+                    open[2] = false;
+                }
+                else {System.out.println("\"" + move + "\"" + " spot already been used. Try another spot.");}
+                break;
+            case 'D':
+                if (open[3]){
+                    xoBoard[1][0] = playerDigit;
+                    changeXOBoard(playerDigit, move);
+                    open[3] = false;
+                }
+                else {System.out.println("\"" + move + "\"" + " spot already been used. Try another spot.");}
+                break;
+            case 'E':
+                if (open[4]){
+                    xoBoard[1][1] = playerDigit;
+                    changeXOBoard(playerDigit, move);
+                    open[4] = false;
+                }
+                else {System.out.println("\"" + move + "\"" + " spot already been used. Try another spot.");}
+                break;
+            case 'F':
+                if (open[5]){
+                    xoBoard[1][2] = playerDigit;
+                    changeXOBoard(playerDigit, move);
+                    open[5] = false;
+                }
+                else {System.out.println("\"" + move + "\"" + " spot already been used. Try another spot.");}
+                break;
+            case 'G':
+                if (open[6]){
+                    xoBoard[2][0] = playerDigit;
+                    changeXOBoard(playerDigit, move);
+                    open[6] = false;
+                }
+                else {System.out.println("\"" + move + "\"" + " spot already been used. Try another spot.");}
+                break;
+            case 'H':
+                if (open[7]){
+                    xoBoard[2][1] = playerDigit;
+                    changeXOBoard(playerDigit, move);
+                    open[7] = false;
+                }
+                else {System.out.println("\"" + move + "\"" + " spot already been used. Try another spot.");}
+                break;
+            case 'I':
+                if (open[8]){
+                    xoBoard[2][2] = playerDigit;
+                    changeXOBoard(playerDigit, move);
+                    open[8] = false;
+                }
+                else {System.out.println("\"" + move + "\"" + " spot already been used. Try another spot.");}
+                break;
+            default:
+                return false;  //the input to play method does not match any of the choices to play >> that is why returning false to identify that and skip remaining command of the method
+        }
+        return true;
     }
     static int win(){
         for (int i=0; i < row; i++){ //check if there is any horizontal win
@@ -202,10 +199,10 @@ public class Main {
                 return xoBoard[i][j];
             }
         }
-        if (xoBoard[0][0] == xoBoard[1][1] && xoBoard[1][1] == xoBoard[2][2]){
+        if (xoBoard[0][0] == xoBoard[1][1] && xoBoard[1][1] == xoBoard[2][2]){ // check if there is a diagonal win, from top left to bottom right.
             return xoBoard[0][0];
         }
-        if (xoBoard[0][2] == xoBoard[1][1] && xoBoard[1][1] == xoBoard[2][0]){
+        if (xoBoard[0][2] == xoBoard[1][1] && xoBoard[1][1] == xoBoard[2][0]){ // check if there is a diagonal win, from top right to bottom left.
             return xoBoard[0][0];
         }
         return -1; // return 0 if user win, 1 for compiler, and -1 if there was not any win.
