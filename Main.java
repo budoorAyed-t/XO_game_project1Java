@@ -1,4 +1,5 @@
 import java.util.Arrays;
+import java.util.InputMismatchException;
 import java.util.Locale;
 import java.util.Scanner;
 
@@ -10,52 +11,61 @@ public class Main {
             {-1, -1, -1},
             {-1, -1, -1}
     };
-    static String XOBoard =
-                    "\t \t" + "|" + "\t \t" + "|" + "\t \t\n" +
-                    "\tA\t" + "|" + "\tB\t" + "|" + "\tC\t\n" +
-                    "\t \t" + "|" + "\t \t" + "|" + "\t \t\n" +
-                    "---------------------------\n" +
-                    "\t \t" + "|" + "\t \t" + "|" + "\t \t\n" +
-                    "\tD\t" + "|" + "\tE\t" + "|" + "\tF\t\n" +
-                    "\t \t" + "|" + "\t \t" + "|" + "\t \t\n" +
-                    "---------------------------\n" +
-                    "\t \t" + "|" + "\t \t" + "|" + "\t \t\n" +
-                    "\tG\t" + "|" + "\tH\t" + "|" + "\tI\t\n" +
-                    "\t \t" + "|" + "\t \t" + "|" + "\t \t\n";
+    static String XOBoard;
     //spots array to detect the character corresponding to the random number generated for the compiler move, and then use it to change the game board
     static char[] spots = {'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'};
 
-    static boolean[] open = {true, true, true, true, true, true, true, true, true};
+    static boolean[] open = new boolean[9];
     static int row = 3;
     static int column = 3;
     static Scanner input = new Scanner(System.in);
 
     public static void main(String[] args) {
         System.out.println("\t\t\tTic Tac Toe Game\nLet`s Start:\n");
-        System.out.println(XOBoard);
-        int winSign; // -1 >> no win, 0 >> user win, 1 >> compiler win.
-        for (int i = 1; i <= 9; i++) {
-            if (i % 2 != 0) {
-                userRound();
-            } else {
-                System.out.println("Computer round: ");
-                randomMove();
-                System.out.print(XOBoard);
+        System.out.println("1. Winner of one round.\n2. Winner of three rounds.");
+        int roundsNum = (getIntInput("Enter your choice: ") == 1) ? 1 : 3;
+        int userWin = 0;
+        int compilerWin = 0;
+        for (int r = 1; r <= roundsNum; r++) {
+            XOBoard = setXOBoard();
+            Arrays.fill(open, true);
+            setXOBoardArray();
+            if (roundsNum != 1){
+                System.out.println("\nRound Number '" + r + "': ");
             }
-            if (i >= 5) {
-                winSign = win();
-                if (winSign == 0) {
+            System.out.println(XOBoard);
+            int winSign; // -1 >> no win, 0 >> user win, 1 >> compiler win.
+            for (int i = 1; i <= 9; i++) {
+                if (i % 2 != 0) {
+                    userRound();
+                } else {
+                    System.out.println("Computer round: ");
+                    randomMove();
                     System.out.print(XOBoard);
-                    System.out.println("Congratulations, you won!");
-                    break;
-                } else if (winSign == 1) {
-                    System.out.println("You lost. Better luck next time.");
-                    break;
-                } else if (i == 9 && winSign == -1) {
-                    System.out.print(XOBoard);
-                    System.out.println("It is a tie! Better luck next time.");
+                }
+                if (i >= 5) {
+                    winSign = win();
+                    if (winSign == 0) {
+                        userWin++;
+                        System.out.print(XOBoard);
+                        System.out.println("Congratulations, you won!");
+                        break;
+                    } else if (winSign == 1) {
+                        compilerWin++;
+                        System.out.println("You lost. Better luck next time.");
+                        break;
+                    } else if (i == 9 && winSign == -1) {
+                        System.out.print(XOBoard);
+                        System.out.println("It is a tie! Better luck next time.");
+                    }
                 }
             }
+            if (userWin == 2 || compilerWin ==2){
+                break;
+            }
+        }
+        if (roundsNum == 3) {
+            winnerDisplay(userWin, compilerWin);
         }
     }
 
@@ -73,7 +83,7 @@ public class Main {
                     System.out.println("There is no option for your input. Please try again.");
                 }
                 else {
-                    System.out.println("\"" + ch + "\"" + " spot already been used. Try another spot.");
+                    System.out.println("'" + ch + "'" + " spot already been used. Try another spot.");
                 }
             } else {
                 System.out.println("Invalid input. Please try again.");
@@ -158,6 +168,61 @@ public class Main {
             XOBoard = XOBoard.replace(change, 'O');
         } else if (playerDigit == 1) {
             XOBoard = XOBoard.replace(change, 'X');
+        }
+    }
+
+    static int getIntInput(String ms){
+        int choice = 0;
+        boolean validInput = false;
+        while(!validInput){
+            System.out.print(ms);
+            try {
+                choice = input.nextInt();
+                input.nextLine();
+                validInput = true;
+            }catch (InputMismatchException e){
+                input.nextLine();
+                System.out.println("Invalid input. Please select '1' or '2'.");
+            }
+            if (choice != 1 && choice != 2 && validInput){
+                System.out.println("Invalid input. Please select '1' or '2'.");
+                validInput = false;
+            }
+        }
+        return choice;
+    }
+
+    static void winnerDisplay(int userWin, int comWin){
+        if (userWin > comWin){
+            System.out.println("Congratulations, you won " + userWin + " to " + comWin);
+        }
+        else if (comWin > userWin){
+            System.out.println("You lost. Better luck next time " + userWin + " to " + comWin);
+        }
+        else {
+            System.out.println("It is a tie! Better luck next time " + userWin + " to " + comWin);
+        }
+    }
+
+    static String setXOBoard(){
+        return "\t \t" + "|" + "\t \t" + "|" + "\t \t\n" +
+                "\tA\t" + "|" + "\tB\t" + "|" + "\tC\t\n" +
+                "\t \t" + "|" + "\t \t" + "|" + "\t \t\n" +
+                "---------------------------\n" +
+                "\t \t" + "|" + "\t \t" + "|" + "\t \t\n" +
+                "\tD\t" + "|" + "\tE\t" + "|" + "\tF\t\n" +
+                "\t \t" + "|" + "\t \t" + "|" + "\t \t\n" +
+                "---------------------------\n" +
+                "\t \t" + "|" + "\t \t" + "|" + "\t \t\n" +
+                "\tG\t" + "|" + "\tH\t" + "|" + "\tI\t\n" +
+                "\t \t" + "|" + "\t \t" + "|" + "\t \t\n";
+    }
+
+    static void setXOBoardArray(){
+        for (int i=0; i< row; i++){
+            for (int j=0; j<column; j++){
+                xoBoard[i][j] = -1;
+            }
         }
     }
 }
